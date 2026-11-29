@@ -1,7 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "installCommand": null,
+  "installCommand": "",
   "buildCommand": "node frontend/inject-env.mjs",
   "outputDirectory": "frontend",
   "cleanUrls": true,

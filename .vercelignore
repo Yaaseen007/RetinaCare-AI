@@ -1,6 +1,9 @@
-# Exclude legacy Streamlit UI, datasets, training notebooks, tests, and mobile source from Vercel.
+# Exclude legacy Streamlit UI, datasets, training notebooks, tests, mobile source,
+# and requirements.txt (Vercel Python uses .python-version + pyproject.toml + uv.lock instead,
+# preventing @vercel/static-build from running `uv pip install -r requirements.txt` on CPython 3.14).
 # Keeps api/, backend/, src/, utils/, models/*.keras, results/*.json, and frontend/.
 /app.py
+/requirements.txt
 /Dockerfile
 /.dockerignore
 /.gitignore
