@@ -12,6 +12,12 @@
       "excludeFiles": "{frontend/**,src/train*.py,src/evaluate*.py}"
     }
   },
+  "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": "/api/router?__vc_api_path=$1"
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)",
