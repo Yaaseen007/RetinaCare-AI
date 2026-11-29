@@ -1,23 +1,13 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "framework": null,
+  "framework": "fastapi",
   "installCommand": "",
-  "buildCommand": "node frontend/inject-env.mjs",
-  "outputDirectory": "frontend",
-  "cleanUrls": true,
-  "trailingSlash": false,
   "functions": {
-    "api/**/*.py": {
+    "backend/main.py": {
       "maxDuration": 300,
-      "excludeFiles": "{frontend/**,src/train*.py,src/evaluate*.py}"
+      "excludeFiles": "{src/train*.py,src/evaluate*.py}"
     }
   },
-  "rewrites": [
-    {
-      "source": "/api/(.*)",
-      "destination": "/api/router?__vc_api_path=$1"
-    }
-  ],
   "headers": [
     {
       "source": "/(.*)",
