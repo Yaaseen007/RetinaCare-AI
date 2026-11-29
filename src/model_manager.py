@@ -15,9 +15,11 @@ preprocessing specifications across the 5 Deep Learning architectures:
 
 from __future__ import annotations
 import gc
+import importlib.util
 import os
 import sys
 import logging
+import threading
 from pathlib import Path
 from typing import Dict, Any, Optional, Tuple, List, Union
 import numpy as np
@@ -91,7 +93,8 @@ MODEL_REGISTRY: Dict[str, Dict[str, Any]] = {
         "checkpoint_candidates": [
             PROJECT_ROOT / "models" / "custom_cnn.keras",
             PROJECT_ROOT / "models" / "cnn" / "model.keras",
-            PROJECT_ROOT / "models" / "custom_cnn.h5"
+            PROJECT_ROOT / "models" / "custom_cnn.h5",
+            PROJECT_ROOT / "models" / "custom_cnn.tflite"
         ],
         "training_command": "python src/train.py --model CustomCNN --epochs 10 --no-fine-tune",
         "description": "A 4-stage convolutional neural network trained directly from random weight initialization as an empirical baseline."
@@ -112,7 +115,8 @@ MODEL_REGISTRY: Dict[str, Dict[str, Any]] = {
         "checkpoint_candidates": [
             PROJECT_ROOT / "models" / "vgg16.keras",
             PROJECT_ROOT / "models" / "vgg16" / "model.keras",
-            PROJECT_ROOT / "models" / "vgg16.h5"
+            PROJECT_ROOT / "models" / "vgg16.h5",
+            PROJECT_ROOT / "models" / "vgg16.tflite"
         ],
         "training_command": "python src/train.py --model VGG16 --epochs 15 --fine-tune-epochs 10",
         "description": "Classic 16-layer architecture using uniform 3×3 convolutions for foundational multi-scale retinal feature representation. Dedicated to website clinical screening."
@@ -133,7 +137,8 @@ MODEL_REGISTRY: Dict[str, Dict[str, Any]] = {
         "checkpoint_candidates": [
             PROJECT_ROOT / "models" / "resnet50.keras",
             PROJECT_ROOT / "models" / "resnet50" / "model.keras",
-            PROJECT_ROOT / "models" / "resnet50.h5"
+            PROJECT_ROOT / "models" / "resnet50.h5",
+            PROJECT_ROOT / "models" / "resnet50.tflite"
         ],
         "training_command": "python src/train.py --model ResNet50 --epochs 15 --fine-tune-epochs 10",
         "description": "Deep 50-layer residual network utilizing identity shortcut connections to mitigate vanishing gradients in fine microvascular feature learning."
@@ -155,7 +160,8 @@ MODEL_REGISTRY: Dict[str, Dict[str, Any]] = {
             PROJECT_ROOT / "models" / "mobilenetv2.keras",
             PROJECT_ROOT / "models" / "mobilenetv2" / "model.keras",
             PROJECT_ROOT / "models" / "best_model.keras",
-            PROJECT_ROOT / "models" / "best_model.h5"
+            PROJECT_ROOT / "models" / "best_model.h5",
+            PROJECT_ROOT / "models" / "mobilenetv2.tflite"
         ],
         "training_command": "python src/train.py --model MobileNetV2 --epochs 15 --fine-tune-epochs 10",
         "description": "High-efficiency mobile architecture with depthwise separable convolutions optimized for low latency and high accuracy. Reserved exclusively for Flutter Android application."
@@ -176,7 +182,8 @@ MODEL_REGISTRY: Dict[str, Dict[str, Any]] = {
         "checkpoint_candidates": [
             PROJECT_ROOT / "models" / "efficientnetb0.keras",
             PROJECT_ROOT / "models" / "efficientnetb0" / "model.keras",
-            PROJECT_ROOT / "models" / "efficientnetb0.h5"
+            PROJECT_ROOT / "models" / "efficientnetb0.h5",
+            PROJECT_ROOT / "models" / "efficientnetb0.tflite"
         ],
         "training_command": "python src/train.py --model EfficientNetB0 --epochs 15 --fine-tune-epochs 10",
         "description": "State-of-the-art compound scaled architecture simultaneously optimizing network depth, width, and resolution for maximum parameter efficiency."
@@ -217,13 +224,72 @@ def get_model_metadata(model_key: str) -> Dict[str, Any]:
     return MODEL_REGISTRY[canonical]
 
 
+def _has_tensorflow() -> bool:
+    """Returns True when full TensorFlow is importable in the active runtime."""
+    return importlib.util.find_spec("tensorflow") is not None
+
+
+def _get_litert_interpreter_class() -> Any:
+    """Returns the LiteRT/TFLite Interpreter class (ai_edge_litert preferred)."""
+    if importlib.util.find_spec("ai_edge_litert") is not None:
+        from ai_edge_litert.interpreter import Interpreter
+        return Interpreter
+    if importlib.util.find_spec("tensorflow") is not None:
+        import tensorflow as tf
+        return tf.lite.Interpreter
+    return None
+
+
+class _LiteRTModelWrapper:
+    """Thread-safe Keras-compatible wrapper around a LiteRT/TFLite Interpreter."""
+
+    def __init__(self, model_path: Path, interpreter_cls: Any) -> None:
+        self.model_path = str(model_path)
+        self._lock = threading.Lock()
+        self._interpreter = interpreter_cls(model_path=self.model_path)
+        self._interpreter.allocate_tensors()
+        self._input_details = self._interpreter.get_input_details()
+        self._output_details = self._interpreter.get_output_details()
+        in_shape = tuple(int(d) for d in self._input_details[0]["shape"])
+        out_shape = tuple(int(d) for d in self._output_details[0]["shape"])
+        self.input_shape = (None, *in_shape[1:]) if len(in_shape) > 1 else in_shape
+        self.output_shape = (None, *out_shape[1:]) if len(out_shape) > 1 else out_shape
+
+    def predict(self, input_tensor: np.ndarray, verbose: int = 0) -> np.ndarray:
+        """Executes synchronous forward pass matching ``tf.keras.Model.predict``."""
+        del verbose
+        batch = np.asarray(input_tensor, dtype=self._input_details[0]["dtype"])
+        in_index = self._input_details[0]["index"]
+        out_index = self._output_details[0]["index"]
+        with self._lock:
+            if batch.shape[0] == 1:
+                self._interpreter.set_tensor(in_index, batch)
+                self._interpreter.invoke()
+                return np.array(self._interpreter.get_tensor(out_index), copy=True)
+
+            outputs = []
+            for idx in range(batch.shape[0]):
+                self._interpreter.set_tensor(in_index, batch[idx : idx + 1])
+                self._interpreter.invoke()
+                outputs.append(np.array(self._interpreter.get_tensor(out_index)[0], copy=True))
+            return np.stack(outputs, axis=0)
+
+
 def locate_model_checkpoint(model_key: str) -> Optional[Path]:
     """
-    Checks all candidate paths for a model to find a real checkpoint on disk.
-    Returns Path if found, otherwise None.
+    Checks candidate paths for a model and returns the first loadable checkpoint
+    for the active runtime (``.keras``/``.h5`` when TensorFlow is available,
+    otherwise ``.tflite`` via LiteRT), or None if unavailable.
     """
     meta = get_model_metadata(model_key)
+    has_tf = _has_tensorflow()
+    has_litert = _get_litert_interpreter_class() is not None
     for candidate in meta["checkpoint_candidates"]:
+        is_tflite = candidate.suffix.lower() == ".tflite"
+        if is_tflite and not has_litert:
+            continue
+        if not is_tflite and not has_tf:
+            continue
         if candidate.is_file() and candidate.stat().st_size > 1024:
             return candidate
     return None
@@ -310,6 +376,25 @@ def load_model_instance(model_key: str) -> Any:
         del _LOADED_MODELS_CACHE[k]
     if to_remove:
         gc.collect()
+
+    if ckpt.suffix.lower() == ".tflite":
+        interpreter_cls = _get_litert_interpreter_class()
+        if interpreter_cls is None:
+            raise ModelCompatibilityError(
+                canonical,
+                meta["display_name"],
+                "Neither ai_edge_litert nor tensorflow is available to load .tflite models.",
+            )
+        try:
+            logger.info(f"Loading LiteRT model '{canonical}' from: {ckpt}")
+            loaded_model = _LiteRTModelWrapper(ckpt, interpreter_cls)
+            _LOADED_MODELS_CACHE[canonical] = loaded_model
+            _ACTIVE_MODEL_KEY = canonical
+            return loaded_model
+        except Exception as exc:
+            technical_err = str(exc)
+            logger.error(f"Failed to load LiteRT checkpoint {ckpt} for {canonical}: {technical_err}")
+            raise ModelCompatibilityError(canonical, meta["display_name"], technical_err) from exc
 
     try:
         import tensorflow as tf

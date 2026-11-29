@@ -1,7 +1,7 @@
 # Exclude legacy Streamlit UI, datasets, training notebooks, tests, mobile source,
-# and requirements.txt (Vercel Python uses .python-version + pyproject.toml + uv.lock instead,
-# preventing @vercel/static-build from running `uv pip install -r requirements.txt` on CPython 3.14).
-# Keeps api/, backend/, src/, utils/, models/*.keras, results/*.json, and frontend/.
+# heavy Keras checkpoints (production Vercel runtime loads lossless .tflite models via ai-edge-litert),
+# and requirements.txt (Vercel Python uses .python-version + pyproject.toml + uv.lock instead).
+# Keeps backend/, src/, utils/, models/*.tflite, results/*.json, and frontend/.
 /app.py
 /requirements.txt
 /Dockerfile
@@ -14,9 +14,19 @@
 /components/
 /dataset/
 /frontend_backup/
+/models/*.keras
+/models/*.h5
+/models/cnn/
+/models/vgg16/
+/models/resnet50/
+/models/mobilenetv2/
+/models/efficientnetb0/
+/models/resnet50.tflite
+/models/README.md
 /notebooks/
 /results/*.png
 /results/README.md
+/results/training_history.json
 /retinacare_mobile/
 /styles/
 /tests/
