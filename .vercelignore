@@ -1,5 +1,5 @@
-# Exclude Python backend, legacy apps, ML weights, datasets, and mobile code from Vercel.
-# Vercel deploys ONLY the static frontend/ directory.
+# Exclude legacy Streamlit UI, datasets, training notebooks, tests, and mobile source from Vercel.
+# Keeps api/, backend/, src/, utils/, models/*.keras, results/*.json, and frontend/.
 /app.py
 /Dockerfile
 /.dockerignore
@@ -12,7 +12,8 @@
 /dataset/
 /frontend_backup/
 /notebooks/
-/results/
+/results/*.png
+/results/README.md
 /retinacare_mobile/
 /styles/
 /tests/
@@ -21,5 +22,3 @@
 /.git/
 __pycache__/
 *.pyc
-*.keras
-*.h5

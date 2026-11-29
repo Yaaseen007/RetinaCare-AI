@@ -47,6 +47,56 @@ async function fetchWithTimeout(url, options = {}, timeoutMs = 45000) {
 }
 
 /**
+ * Reads an error response body once via text() before attempting JSON.parse(),
+ * avoiding "body stream already read" errors when non-JSON/HTML errors occur.
+ */
+async function parseErrorResponse(res) {
+    let errorDetail = `HTTP ${res.status} ${res.statusText}`.trim();
+    try {
+        const rawText = await res.text();
+        if (rawText) {
+            try {
+                const jsonErr = JSON.parse(rawText);
+                if (jsonErr && jsonErr.detail) {
+                    errorDetail = typeof jsonErr.detail === "string"
+                        ? jsonErr.detail
+                        : JSON.stringify(jsonErr.detail);
+                } else if (jsonErr && jsonErr.message) {
+                    errorDetail = jsonErr.message;
+                } else {
+                    errorDetail = `${errorDetail}: ${rawText.slice(0, 240)}`;
+                }
+            } catch {
+                const plain = rawText.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+                if (plain) {
+                    errorDetail = `${errorDetail}: ${plain.slice(0, 240)}`;
+                }
+            }
+        }
+    } catch {
+        // Retain HTTP status fallback if response stream cannot be read
+    }
+    return new APIError(errorDetail, res.status, errorDetail);
+}
+
+/**
+ * Safely parses a 2xx response body once via text() -> JSON.parse() so unexpected
+ * HTML/plain-text responses surface a diagnostic APIError instead of a cryptic SyntaxError.
+ */
+async function parseSuccessJson(res) {
+    const rawText = await res.text();
+    try {
+        return JSON.parse(rawText);
+    } catch {
+        const preview = rawText.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 180);
+        throw new APIError(
+            `Expected JSON from backend API (${res.url || "endpoint"}), received invalid payload${preview ? `: ${preview}` : ""}`,
+            res.status
+        );
+    }
+}
+
+/**
  * Pings GET /api/health to check service availability.
  */
 export async function checkHealth(timeoutMs = 4000) {
@@ -54,9 +104,9 @@ export async function checkHealth(timeoutMs = 4000) {
     try {
         const res = await fetchWithTimeout(url, { method: "GET" }, timeoutMs);
         if (!res.ok) {
-            throw new APIError(`Health check failed with status ${res.status}`, res.status);
+            throw await parseErrorResponse(res);
         }
-        return await res.json();
+        return await parseSuccessJson(res);
     } catch (err) {
         if (err instanceof APIError) throw err;
         throw new APIError(`Cannot connect to RetinaCare API at ${getBase()}`, 0, err.message, true);
@@ -71,10 +121,9 @@ export async function fetchModels(timeoutMs = 6000) {
     try {
         const res = await fetchWithTimeout(url, { method: "GET" }, timeoutMs);
         if (!res.ok) {
-            const errBody = await res.text().catch(() => "");
-            throw new APIError(`Failed to fetch models: ${res.statusText}`, res.status, errBody);
+            throw await parseErrorResponse(res);
         }
-        const data = await res.json();
+        const data = await parseSuccessJson(res);
         return data.models || [];
     } catch (err) {
         if (err instanceof APIError) throw err;
@@ -101,20 +150,10 @@ export async function compareModels(imageBlob, filename = "retinal_image.jpg", t
         }, timeoutMs);
 
         if (!res.ok) {
-            let errorDetail = `HTTP ${res.status} ${res.statusText}`;
-            try {
-                const jsonErr = await res.json();
-                if (jsonErr && jsonErr.detail) {
-                    errorDetail = jsonErr.detail;
-                }
-            } catch {
-                const textErr = await res.text();
-                if (textErr) errorDetail = textErr;
-            }
-            throw new APIError(errorDetail, res.status, errorDetail);
+            throw await parseErrorResponse(res);
         }
 
-        return await res.json();
+        return await parseSuccessJson(res);
     } catch (err) {
         if (err instanceof APIError) throw err;
         throw new APIError(`Comparison pipeline execution error: ${err.message}`, 0, null, true);
@@ -128,7 +167,7 @@ export async function compareModels(imageBlob, filename = "retinal_image.jpg", t
  * @param {string} filename - Source filename
  * @param {number} timeoutMs - Max execution duration (default 60s)
  */
-export async function predictWeb(imageBlob, filename = "retinal_image.jpg", timeoutMs = 60000) {
+export async function predictWeb(imageBlob, filename = "retinal_image.jpg", timeoutMs = 120000) {
     const url = `${getBase()}/api/predict/web`;
     const formData = new FormData();
     formData.append("file", imageBlob, filename);
@@ -142,18 +181,10 @@ export async function predictWeb(imageBlob, filename = "retinal_image.jpg", time
         }, timeoutMs);
 
         if (!res.ok) {
-            let errorDetail = `HTTP ${res.status} ${res.statusText}`;
-            try {
-                const jsonErr = await res.json();
-                if (jsonErr && jsonErr.detail) errorDetail = jsonErr.detail;
-            } catch {
-                const textErr = await res.text();
-                if (textErr) errorDetail = textErr;
-            }
-            throw new APIError(errorDetail, res.status, errorDetail);
+            throw await parseErrorResponse(res);
         }
 
-        return await res.json();
+        return await parseSuccessJson(res);
     } catch (err) {
         if (err instanceof APIError) throw err;
         throw new APIError(`Website VGG16 screening request failed: ${err.message}`, 0, null, true);
@@ -167,7 +198,7 @@ export async function predictWeb(imageBlob, filename = "retinal_image.jpg", time
  * @param {string} filename - Source filename
  * @param {number} timeoutMs - Max execution duration (default 60s)
  */
-export async function predictMobile(imageBlob, filename = "retinal_image.jpg", timeoutMs = 60000) {
+export async function predictMobile(imageBlob, filename = "retinal_image.jpg", timeoutMs = 120000) {
     const url = `${getBase()}/api/predict/mobile`;
     const formData = new FormData();
     formData.append("file", imageBlob, filename);
@@ -181,18 +212,10 @@ export async function predictMobile(imageBlob, filename = "retinal_image.jpg", t
         }, timeoutMs);
 
         if (!res.ok) {
-            let errorDetail = `HTTP ${res.status} ${res.statusText}`;
-            try {
-                const jsonErr = await res.json();
-                if (jsonErr && jsonErr.detail) errorDetail = jsonErr.detail;
-            } catch {
-                const textErr = await res.text();
-                if (textErr) errorDetail = textErr;
-            }
-            throw new APIError(errorDetail, res.status, errorDetail);
+            throw await parseErrorResponse(res);
         }
 
-        return await res.json();
+        return await parseSuccessJson(res);
     } catch (err) {
         if (err instanceof APIError) throw err;
         throw new APIError(`Mobile prediction request failed: ${err.message}`, 0, null, true);
@@ -202,7 +225,7 @@ export async function predictMobile(imageBlob, filename = "retinal_image.jpg", t
 /**
  * Sends fundus image to POST /api/predict for a single specific neural model.
  */
-export async function predictSingle(imageBlob, modelName = "VGG16", confidenceThreshold = 50.0, filename = "retinal_image.jpg", timeoutMs = 60000) {
+export async function predictSingle(imageBlob, modelName = "VGG16", confidenceThreshold = 50.0, filename = "retinal_image.jpg", timeoutMs = 120000) {
     const url = `${getBase()}/api/predict`;
     const formData = new FormData();
     formData.append("file", imageBlob, filename);
@@ -218,18 +241,10 @@ export async function predictSingle(imageBlob, modelName = "VGG16", confidenceTh
         }, timeoutMs);
 
         if (!res.ok) {
-            let errorDetail = `HTTP ${res.status} ${res.statusText}`;
-            try {
-                const jsonErr = await res.json();
-                if (jsonErr && jsonErr.detail) errorDetail = jsonErr.detail;
-            } catch {
-                const textErr = await res.text();
-                if (textErr) errorDetail = textErr;
-            }
-            throw new APIError(errorDetail, res.status, errorDetail);
+            throw await parseErrorResponse(res);
         }
 
-        return await res.json();
+        return await parseSuccessJson(res);
     } catch (err) {
         if (err instanceof APIError) throw err;
         throw new APIError(`Inference request failed: ${err.message}`, 0, null, true);

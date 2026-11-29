@@ -7,7 +7,7 @@
 // 1. User manual override via Settings modal (stored in localStorage)
 // 2. Local development auto-detection (localhost / 127.0.0.1 -> FastAPI on port 8000)
 // 3. Global window environment variable (window.__RETINACARE_API_URL__ from js/env.js / Vercel env var)
-// 4. Cloud backend fallback for production (Vercel)
+// 4. Same-origin fallback (for unified Vercel deployment with api/[...path].py)
 export function getApiBaseUrl() {
     try {
         const stored = localStorage.getItem("retinacare_api_url");
@@ -24,7 +24,7 @@ export function getApiBaseUrl() {
         return window.__RETINACARE_API_URL__.trim().replace(/\/+$/, "");
     }
 
-    return "https://yaaseen007-retinacare-ai.hf.space";
+    return window.location.origin;
 }
 
 export let API_BASE_URL = getApiBaseUrl();

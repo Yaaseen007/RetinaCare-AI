@@ -99,7 +99,6 @@ class App {
                 delete window.__RETINACARE_API_URL__;
                 const defUrl = getApiBaseUrl();
                 urlInput.value = defUrl;
-                setApiBaseUrl(defUrl);
                 uploadManager.showToast("Reset to default backend URL", "info");
                 this.pollBackendHealth();
             });
