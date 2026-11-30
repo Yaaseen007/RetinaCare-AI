@@ -40,6 +40,11 @@ from src.preprocessing import (
     preprocess_retinal_image,
     get_display_pair
 )
+from src.gradcam import (
+    compute_analytical_gradcam_from_conv5_3,
+    compute_keras_vgg16_probs_and_gradcam,
+    render_gradcam_overlay,
+)
 from src.model_manager import (
     resolve_model_key,
     get_model_metadata,
@@ -62,7 +67,8 @@ class PredictionExecutionError(RuntimeError):
 def run_model_inference(
     model_name: str,
     image_input: Union[str, Path, bytes, io.BytesIO, np.ndarray, Image.Image],
-    confidence_threshold: float = CONFIDENCE_THRESHOLD_PCT
+    confidence_threshold: float = CONFIDENCE_THRESHOLD_PCT,
+    include_gradcam: bool = False
 ) -> Dict[str, Any]:
     """
     Executes model-specific inference strictly through the selected AI model.
@@ -106,9 +112,21 @@ def run_model_inference(
         )
         input_tensor = np.expand_dims(preprocessed_float, axis=0)
 
-        # 5. Forward Pass
+        # 5. Forward Pass (and single-pass Grad-CAM capture when requested for VGG16)
         t_infer_start = time.perf_counter()
-        raw_output = model.predict(input_tensor, verbose=0)
+        conv_map = None
+        cam_2d = None
+        if include_gradcam and canon_name == "VGG16":
+            if hasattr(model, "predict_with_conv_features"):
+                raw_output, conv_map = model.predict_with_conv_features(input_tensor)
+            else:
+                keras_gc = compute_keras_vgg16_probs_and_gradcam(model, input_tensor)
+                if keras_gc is not None:
+                    raw_output, cam_2d, _ = keras_gc
+                else:
+                    raw_output = model.predict(input_tensor, verbose=0)
+        else:
+            raw_output = model.predict(input_tensor, verbose=0)
         latency_ms = round((time.perf_counter() - t_infer_start) * 1000, 1)
         probabilities = np.asarray(raw_output[0], dtype=np.float64)
 
@@ -126,6 +144,16 @@ def run_model_inference(
         # 7. Extract predicted class and confidence
         predicted_class_id = int(np.argmax(probabilities))
         confidence_pct = float(probabilities[predicted_class_id] * 100.0)
+
+        # 7b. Render Grad-CAM attribution overlay when spatial activations were captured
+        gradcam_disp = None
+        gradcam_layer = None
+        if include_gradcam and canon_name == "VGG16":
+            if cam_2d is None and conv_map is not None:
+                cam_2d = compute_analytical_gradcam_from_conv5_3(conv_map, predicted_class_id)
+            if cam_2d is not None:
+                gradcam_disp = render_gradcam_overlay(cam_2d, prep_disp)
+                gradcam_layer = "block5_conv3"
 
         # 8. Check confidence threshold
         is_low_confidence = bool(confidence_pct < confidence_threshold)
@@ -169,6 +197,8 @@ def run_model_inference(
             "retinal_warning": retinal_warning,
             "original_display": orig_disp,
             "preprocessed_display": prep_disp,
+            "gradcam_display": gradcam_disp,
+            "gradcam_layer": gradcam_layer,
             "timestamp": now_str
         }
 

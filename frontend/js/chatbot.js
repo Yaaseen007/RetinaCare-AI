@@ -283,6 +283,14 @@ class ChatbotManager {
                    "3. **Standardized 224×224 Resizing:** Scales vascular structures consistently for deep learning tensor inputs.";
         }
 
+        // 4b. Grad-CAM Explainability
+        if (q.includes("gradcam") || q.includes("grad-cam") || q.includes("heatmap") || q.includes("attribution") || q.includes("saliency")) {
+            return "**VGG16 Grad-CAM Explainability:**\n\n" +
+                   "1. **Target Convolutional Layer:** Extracts `block5_conv3` (14×14×512 spatial activations) right before the classifier head.\n" +
+                   "2. **Gradient Weighting:** Measures how strongly each feature channel supports the top predicted ICDR class score, then computes a positive weighted sum (ReLU).\n" +
+                   "3. **Clinical Interpretation:** Warmer regions indicate areas driving VGG16's stage assignment (such as hemorrhages, microaneurysms, or exudates). It supports localization review rather than pixel-accurate segmentation.";
+        }
+
         // 5. Model Comparisons & Platform Allocation (VGG16 for Web vs MobileNetV2 for Mobile)
         if (q.includes("vgg") || q.includes("mobilenet") || q.includes("difference") || q.includes("compare models") || q.includes("which model")) {
             return "RetinaCare AI utilizes a dedicated dual-model architecture:\n\n" +
@@ -310,7 +318,7 @@ class ChatbotManager {
         }
 
         // 8. Strict Guardrails for Out-of-Scope / Off-Topic Queries
-        const ophthalmicTerms = ["retina", "eye", "fundus", "vision", "dr", "diabetic", "diabetic retinopathy", "cataract", "glaucoma", "macular", "vessel", "camera", "aptos", "model", "vgg", "mobilenet", "stage", "grade", "confidence", "accuracy", "graham", "bleeding", "aneurysm", "laser", "vegf"];
+        const ophthalmicTerms = ["retina", "eye", "fundus", "vision", "dr", "diabetic", "diabetic retinopathy", "cataract", "glaucoma", "macular", "vessel", "camera", "aptos", "model", "vgg", "mobilenet", "stage", "grade", "confidence", "accuracy", "graham", "gradcam", "heatmap", "bleeding", "aneurysm", "laser", "vegf"];
         const isOphthalmic = ophthalmicTerms.some((t) => q.includes(t));
 
         if (!isOphthalmic) {

@@ -196,7 +196,8 @@ async def _execute_prediction_pipeline(
     file: UploadFile,
     target_model_name: str,
     confidence_threshold: float,
-    include_preprocessed_image: bool
+    include_preprocessed_image: bool,
+    include_gradcam: bool = False
 ) -> PredictionResponse:
     """
     Standardized inference pipeline:
@@ -258,7 +259,8 @@ async def _execute_prediction_pipeline(
             run_model_inference,
             model_name=canon_name,
             image_input=contents,
-            confidence_threshold=confidence_threshold
+            confidence_threshold=confidence_threshold,
+            include_gradcam=include_gradcam
         )
     except ImageValidationError as err:
         raise HTTPException(
@@ -294,6 +296,13 @@ async def _execute_prediction_pipeline(
         except Exception:
             prep_b64 = None
 
+    gradcam_b64 = None
+    if include_gradcam and pred_dict.get("gradcam_display") is not None:
+        try:
+            gradcam_b64 = _pil_to_base64_data_url(pred_dict["gradcam_display"], format="PNG")
+        except Exception:
+            gradcam_b64 = None
+
     return PredictionResponse(
         model_name=pred_dict["model_name"],
         model_id=pred_dict["model_id"],
@@ -317,7 +326,9 @@ async def _execute_prediction_pipeline(
         disclaimer=pred_dict["disclaimer"],
         retinal_warning=pred_dict["retinal_warning"],
         timestamp=pred_dict["timestamp"],
-        preprocessed_image_base64=prep_b64
+        preprocessed_image_base64=prep_b64,
+        gradcam_image_base64=gradcam_b64,
+        gradcam_layer=pred_dict.get("gradcam_layer")
     )
 
 
@@ -328,7 +339,8 @@ async def _execute_prediction_pipeline(
 async def predict_retinopathy_web(
     file: UploadFile = File(..., description="Digital color retinal fundus image (PNG, JPG, BMP)"),
     confidence_threshold: float = Form(CONFIDENCE_THRESHOLD_PCT, description="Confidence threshold percentage"),
-    include_preprocessed_image: bool = Form(False, description="Whether to include base64 preprocessed image")
+    include_preprocessed_image: bool = Form(False, description="Whether to include base64 preprocessed image"),
+    include_gradcam: bool = Form(True, description="Whether to include VGG16 Grad-CAM attribution heatmap overlay")
 ) -> PredictionResponse:
     """
     Dedicated website screening route. Exclusively uses the VGG16 deep transfer architecture.
@@ -338,7 +350,8 @@ async def predict_retinopathy_web(
         file=file,
         target_model_name=WEB_MODEL_NAME,
         confidence_threshold=confidence_threshold,
-        include_preprocessed_image=include_preprocessed_image
+        include_preprocessed_image=include_preprocessed_image,
+        include_gradcam=include_gradcam
     )
 
 

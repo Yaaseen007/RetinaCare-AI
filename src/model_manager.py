@@ -250,29 +250,62 @@ class _LiteRTModelWrapper:
         self._interpreter.allocate_tensors()
         self._input_details = self._interpreter.get_input_details()
         self._output_details = self._interpreter.get_output_details()
+
+        # Identify probability head output (2D [batch, num_classes]) and optional 4D spatial conv map
+        probs_detail = next(
+            (d for d in self._output_details if len(d["shape"]) == 2),
+            self._output_details[0],
+        )
+        conv_detail = next(
+            (d for d in self._output_details if len(d["shape"]) == 4),
+            None,
+        )
+        self._probs_output_index = probs_detail["index"]
+        self._conv_output_index = conv_detail["index"] if conv_detail is not None else None
+
         in_shape = tuple(int(d) for d in self._input_details[0]["shape"])
-        out_shape = tuple(int(d) for d in self._output_details[0]["shape"])
+        out_shape = tuple(int(d) for d in probs_detail["shape"])
         self.input_shape = (None, *in_shape[1:]) if len(in_shape) > 1 else in_shape
         self.output_shape = (None, *out_shape[1:]) if len(out_shape) > 1 else out_shape
 
-    def predict(self, input_tensor: np.ndarray, verbose: int = 0) -> np.ndarray:
-        """Executes synchronous forward pass matching ``tf.keras.Model.predict``."""
-        del verbose
+    def predict_with_conv_features(
+        self, input_tensor: np.ndarray
+    ) -> Tuple[np.ndarray, Optional[np.ndarray]]:
+        """Runs a single forward pass returning ``(probabilities, conv_feature_map)``."""
         batch = np.asarray(input_tensor, dtype=self._input_details[0]["dtype"])
         in_index = self._input_details[0]["index"]
-        out_index = self._output_details[0]["index"]
         with self._lock:
             if batch.shape[0] == 1:
                 self._interpreter.set_tensor(in_index, batch)
                 self._interpreter.invoke()
-                return np.array(self._interpreter.get_tensor(out_index), copy=True)
+                probs = np.array(self._interpreter.get_tensor(self._probs_output_index), copy=True)
+                conv_map = (
+                    np.array(self._interpreter.get_tensor(self._conv_output_index), copy=True)
+                    if self._conv_output_index is not None
+                    else None
+                )
+                return probs, conv_map
 
-            outputs = []
+            probs_list = []
+            conv_list = []
             for idx in range(batch.shape[0]):
                 self._interpreter.set_tensor(in_index, batch[idx : idx + 1])
                 self._interpreter.invoke()
-                outputs.append(np.array(self._interpreter.get_tensor(out_index)[0], copy=True))
-            return np.stack(outputs, axis=0)
+                probs_list.append(
+                    np.array(self._interpreter.get_tensor(self._probs_output_index)[0], copy=True)
+                )
+                if self._conv_output_index is not None:
+                    conv_list.append(
+                        np.array(self._interpreter.get_tensor(self._conv_output_index)[0], copy=True)
+                    )
+            conv_stack = np.stack(conv_list, axis=0) if conv_list else None
+            return np.stack(probs_list, axis=0), conv_stack
+
+    def predict(self, input_tensor: np.ndarray, verbose: int = 0) -> np.ndarray:
+        """Executes synchronous forward pass matching ``tf.keras.Model.predict``."""
+        del verbose
+        probs, _ = self.predict_with_conv_features(input_tensor)
+        return probs
 
 
 def locate_model_checkpoint(model_key: str) -> Optional[Path]:

@@ -69,6 +69,8 @@ class PredictionResponse(BaseModel):
     retinal_warning: Optional[str] = Field(None, description="Quality/plausibility warning if detected")
     timestamp: str = Field(..., description="Execution timestamp")
     preprocessed_image_base64: Optional[str] = Field(None, description="Base64 data URL of preprocessed retinal image")
+    gradcam_image_base64: Optional[str] = Field(None, description="Base64 data URL of VGG16 Grad-CAM heatmap overlay")
+    gradcam_layer: Optional[str] = Field(None, description="Target convolutional layer for Grad-CAM attribution")
 
 
 class ModelComparisonItem(BaseModel):

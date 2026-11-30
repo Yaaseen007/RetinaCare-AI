@@ -16,7 +16,8 @@ class UploadManager {
         this.currentSourceType = ""; // 'sample' or 'custom'
         this.currentSourceId = "";
         this.originalImage = null; // HTMLImageElement
-        this.currentInspectionMode = "side-by-side"; // 'side-by-side', 'original', 'normalized'
+        this.currentInspectionMode = "side-by-side"; // 'side-by-side', 'original', 'normalized', 'gradcam'
+        this.gradcamDataUrl = null;
         this.isProcessing = false;
         this.plausibilityWarning = null;
 
@@ -108,6 +109,7 @@ class UploadManager {
         const inspectBtns = document.querySelectorAll(".inspect-mode-btn");
         inspectBtns.forEach((btn) => {
             btn.addEventListener("click", () => {
+                if (btn.disabled) return;
                 inspectBtns.forEach((b) => b.classList.remove("active"));
                 btn.classList.add("active");
                 this.currentInspectionMode = btn.getAttribute("data-mode");
@@ -157,6 +159,7 @@ class UploadManager {
             this.currentFilename = sample.filename;
             this.currentSourceType = "sample";
             this.currentSourceId = sample.id;
+            this.setGradcamDataUrl(null);
 
             await this.loadImageObject(blob);
             this.notifyImageSelected(sample.title);
@@ -183,6 +186,7 @@ class UploadManager {
         this.currentFilename = file.name;
         this.currentSourceType = "custom";
         this.currentSourceId = `file-${file.name}-${file.size}`;
+        this.setGradcamDataUrl(null);
 
         // Clear sample selection highlight
         document.querySelectorAll(".sample-thumbnail-card").forEach((c) => c.classList.remove("selected"));
@@ -374,6 +378,32 @@ class UploadManager {
         } else if (this.currentInspectionMode === "normalized") {
             const normCanvas = this.generateNormalizedCanvas(this.originalImage);
             container.appendChild(normCanvas);
+        } else if (this.currentInspectionMode === "gradcam" && this.gradcamDataUrl) {
+            const wrap = document.createElement("div");
+            wrap.className = "preview-side-by-side";
+
+            const sideLeft = document.createElement("div");
+            sideLeft.className = "side-item";
+            sideLeft.appendChild(this.generateNormalizedCanvas(this.originalImage));
+            const leftLbl = document.createElement("div");
+            leftLbl.className = "side-item-label";
+            leftLbl.textContent = "Ben Graham Normalized";
+            sideLeft.appendChild(leftLbl);
+
+            const sideRight = document.createElement("div");
+            sideRight.className = "side-item";
+            const camImg = document.createElement("img");
+            camImg.src = this.gradcamDataUrl;
+            camImg.alt = "VGG16 Grad-CAM Overlay";
+            sideRight.appendChild(camImg);
+            const rightLbl = document.createElement("div");
+            rightLbl.className = "side-item-label";
+            rightLbl.textContent = "Grad-CAM Attribution";
+            sideRight.appendChild(rightLbl);
+
+            wrap.appendChild(sideLeft);
+            wrap.appendChild(sideRight);
+            container.appendChild(wrap);
         }
 
         // Maintain laser scan overlay if processing
@@ -458,6 +488,7 @@ class UploadManager {
         this.currentSourceId = "";
         this.originalImage = null;
         this.plausibilityWarning = null;
+        this.setGradcamDataUrl(null);
         this.stopScanning();
 
         document.querySelectorAll(".sample-thumbnail-card").forEach((c) => c.classList.remove("selected"));
@@ -513,6 +544,26 @@ class UploadManager {
 
     showError(msg) {
         this.showToast(msg, "error");
+    }
+
+    setGradcamDataUrl(dataUrl) {
+        this.gradcamDataUrl = dataUrl || null;
+        const gradcamBtn = document.getElementById("inspectGradcamBtn");
+        if (gradcamBtn) {
+            gradcamBtn.disabled = !this.gradcamDataUrl;
+            gradcamBtn.title = this.gradcamDataUrl
+                ? "Inspect VGG16 Grad-CAM spatial attribution overlay"
+                : "Run VGG16 inference to generate Grad-CAM heatmap";
+        }
+        if (!this.gradcamDataUrl && this.currentInspectionMode === "gradcam") {
+            this.currentInspectionMode = "side-by-side";
+            document.querySelectorAll(".inspect-mode-btn").forEach((b) => {
+                b.classList.toggle("active", b.getAttribute("data-mode") === "side-by-side");
+            });
+            if (this.originalImage) {
+                this.updatePreviewDisplay();
+            }
+        }
     }
 
     getCurrentBlob() {

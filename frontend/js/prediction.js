@@ -110,9 +110,11 @@ class PredictionManager {
 
         // Render result views
         this.renderPrimaryResultCard(this.activeModel);
+        this.renderGradcamExplainability(this.activeModel);
         this.renderDedicatedWebModelStrip(this.activeModel);
         this.renderDedicatedWebArchitectureNotice(this.activeModel);
         this.addToHistory(this.activeModel);
+        uploadManager.setGradcamDataUrl(this.activeModel.gradcam_image_base64 || null);
 
         const resultStage = document.getElementById("predictionResultStage");
         if (resultStage) {
@@ -288,6 +290,35 @@ class PredictionManager {
         if (archEl) archEl.textContent = pred.backbone || "VGG16 (Visual Geometry Group 16-Layer)";
     }
 
+    renderGradcamExplainability(pred) {
+        const panel = document.getElementById("gradcamExplainabilityBlock");
+        const baseImg = document.getElementById("gradcamBaseImg");
+        const heatmapImg = document.getElementById("gradcamHeatmapImg");
+        const layerPill = document.getElementById("gradcamLayerPill");
+        const captionEl = document.getElementById("gradcamCaption");
+
+        if (!panel || !baseImg || !heatmapImg) return;
+
+        if (!pred || !pred.gradcam_image_base64) {
+            panel.style.display = "none";
+            return;
+        }
+
+        const baseSrc = pred.preprocessed_image_base64
+            || (uploadManager.originalImage ? uploadManager.generateNormalizedCanvas(uploadManager.originalImage).toDataURL("image/png") : "");
+
+        baseImg.src = baseSrc;
+        heatmapImg.src = pred.gradcam_image_base64;
+        if (layerPill) {
+            layerPill.textContent = `${pred.gradcam_layer || "block5_conv3"} · 14×14`;
+        }
+        if (captionEl) {
+            const stageLabel = pred.class_name || CLINICAL_STAGES[pred.class_id || 0]?.name || "predicted stage";
+            captionEl.textContent = `Gradient attribution from VGG16 (${pred.gradcam_layer || "block5_conv3"}) weighted toward ${stageLabel}. Highlights retinal zones contributing positively to the prediction; for localization support only.`;
+        }
+        panel.style.display = "flex";
+    }
+
     renderAlternativeViewer(alternatives, primary, failedModels = []) {
         const viewerCard = document.getElementById("alternativeViewerCard");
         if (!viewerCard) return;
@@ -461,6 +492,9 @@ class PredictionManager {
         if (switcher) switcher.style.display = "none";
         const viewerCard = document.getElementById("alternativeViewerCard");
         if (viewerCard) viewerCard.style.display = "none";
+        const gradcamPanel = document.getElementById("gradcamExplainabilityBlock");
+        if (gradcamPanel) gradcamPanel.style.display = "none";
+        uploadManager.setGradcamDataUrl(null);
         const errorCard = document.getElementById("analysisErrorCard");
         if (errorCard) errorCard.style.display = "none";
     }
