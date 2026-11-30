@@ -71,7 +71,7 @@ class ChatbotManager {
         this.bindChips();
 
         // Initial welcome message
-        this.appendMessage("assistant", "Hello! I am your RetinaCare Clinical Assistant. I can explain your retinal screening predictions, the 5 ICDR Diabetic Retinopathy stages, Ben Graham preprocessing, and model confidence metrics. How can I help you today?");
+        this.appendMessage("assistant", "RetinaCare Clinical Assistant ready. Ask about the 5 ICDR stages, Ben Graham preprocessing, VGG16 vs MobileNetV2 routing, or your active scan predictions.");
     }
 
     toggleWindow() {
@@ -211,9 +211,9 @@ class ChatbotManager {
         ind.className = "chat-bubble chat-bubble-assistant fade-in-up";
         ind.style.color = "var(--text-tertiary)";
         ind.innerHTML = `
-            <div style="display:flex;align-items:center;gap:6px;">
-                <span class="pulse-dot" style="background:var(--accent-blue);box-shadow:0 0 8px var(--accent-blue);"></span>
-                <span style="font-size:0.82rem;font-style:italic;">RetinaCare Assistant is formulating response...</span>
+            <div style="display:flex;align-items:center;gap:8px;">
+                <span class="clinical-reticle-spinner" style="width:14px;height:14px;border-width:1.5px;" aria-hidden="true"></span>
+                <span>Formulating clinical summary...</span>
             </div>
         `;
         container.appendChild(ind);

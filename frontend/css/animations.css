@@ -1,156 +1,163 @@
-/* ==============================================================================
-   RetinaCare AI - Clinical Motion & Interaction Transitions
-   Calm, purposeful transitions with zero continuous idle animation loops
-   ============================================================================== */
+/* ============================================================================
+ * RetinaCare Motion & Functional Keyframes
+ * Shared curve: cubic-bezier(0.22, 1, 0.36, 1)
+ * Zero idle infinite animations; animations run only on explicit state transitions.
+ * ============================================================================ */
 
-/* Page & Section View Enter */
 @keyframes viewEnter {
-    0%   { opacity: 0; transform: translateY(8px); }
-    100% { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .page-enter {
-    animation: viewEnter var(--duration-page) var(--ease-standard) both;
-    will-change: transform, opacity;
+  animation: viewEnter var(--dur-base) var(--ease-out) both;
 }
 
-/* Single Entry Fade Sequence */
 @keyframes fadeInUp {
-    0%   { opacity: 0; transform: translateY(12px); }
-    100% { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
-.fade-in-up { animation: fadeInUp var(--duration-card) var(--ease-standard) both; }
-
-.stagger-1 { animation-delay: 0.04s; }
-.stagger-2 { animation-delay: 0.08s; }
-.stagger-3 { animation-delay: 0.12s; }
-.stagger-4 { animation-delay: 0.16s; }
-.stagger-5 { animation-delay: 0.20s; }
-
-/* Subtle Tactile Card Hover (Quiet, no bouncy scale) */
-.card-hover-lift {
-    transition: transform var(--duration-btn) var(--ease-standard),
-                box-shadow var(--duration-btn) var(--ease-standard),
-                border-color var(--duration-fast) ease;
-}
-.card-hover-lift:hover {
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-card-hover);
-    border-color: var(--border-hover) !important;
-}
-.card-hover-lift:active {
-    transform: translateY(0) scale(0.995);
-    transition-duration: 80ms;
+.fade-in-up {
+  animation: fadeInUp var(--dur-base) var(--ease-out) both;
 }
 
-/* Retinal Scan Line (Runs strictly during active model inference) */
-@keyframes laserScanVertical {
-    0%   { top: 2%; opacity: 0.4; }
-    50%  { top: 96%; opacity: 0.9; }
-    100% { top: 2%; opacity: 0.4; }
-}
-
-.retinal-scan-overlay {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    overflow: hidden;
-    border-radius: inherit;
-    z-index: 10;
-}
-
-.retinal-scan-line {
-    position: absolute;
-    left: 0;
-    right: 0;
-    height: 2px;
-    background: var(--accent-blue);
-    box-shadow: 0 0 8px 1px var(--accent-blue);
-    animation: laserScanVertical 2s var(--ease-standard) infinite;
-    will-change: top, opacity;
-}
-
-/* Skeleton Loading Shimmer */
-@keyframes skeletonShimmer {
-    0%   { background-position: -200% 0; }
-    100% { background-position:  200% 0; }
-}
-
-.skeleton-loader {
-    border-radius: var(--radius-sm);
-    background: linear-gradient(
-        90deg,
-        rgba(255, 255, 255, 0.03) 25%,
-        rgba(255, 255, 255, 0.08) 50%,
-        rgba(255, 255, 255, 0.03) 75%
-    );
-    background-size: 200% 100%;
-    animation: skeletonShimmer 1.5s ease-in-out infinite;
-}
-[data-theme="light"] .skeleton-loader {
-    background: linear-gradient(
-        90deg,
-        rgba(0, 0, 0, 0.04) 25%,
-        rgba(0, 0, 0, 0.08) 50%,
-        rgba(0, 0, 0, 0.04) 75%
-    );
-    background-size: 200% 100%;
-}
-
-/* Diagnostic Result Card Reveal */
 @keyframes resultReveal {
-    0%   { opacity: 0; transform: translateY(10px); }
-    100% { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .apple-result-card {
-    animation: resultReveal var(--duration-card) var(--ease-standard) both;
-    will-change: transform, opacity;
+  animation: resultReveal var(--dur-slow) var(--ease-out) both;
 }
 
-/* Horizontal Probability Bars Reveal */
-@keyframes growBarWidth {
-    0%   { width: 0% !important; opacity: 0.3; }
-    100% { opacity: 1; }
-}
-
+/* Medesk-inspired horizontal probability & stage segment transition */
 .prob-bar-animate {
-    animation: growBarWidth 0.60s var(--ease-standard) both;
-    will-change: width;
+  transition: width 520ms var(--ease-out);
 }
-.prob-row-0 { animation-delay: 0.03s; }
-.prob-row-1 { animation-delay: 0.07s; }
-.prob-row-2 { animation-delay: 0.11s; }
-.prob-row-3 { animation-delay: 0.15s; }
-.prob-row-4 { animation-delay: 0.19s; }
 
-/* Status Dot (Static, no breathing pulse loop) */
+/* Optical fundus sweep during active inference only */
+@keyframes reticleScanSweep {
+  0% {
+    top: 4%;
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.9;
+  }
+  88% {
+    opacity: 0.9;
+  }
+  100% {
+    top: 94%;
+    opacity: 0;
+  }
+}
+
+.retinal-processing-active {
+  position: relative;
+}
+
+.retinal-scan-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 12;
+  overflow: hidden;
+  border-radius: inherit;
+  background: rgba(10, 13, 18, 0.18);
+}
+
+.retinal-scan-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--accent-blue);
+  animation: reticleScanSweep 1.6s var(--ease-out) infinite;
+}
+
+/* Uiverse AqFox_tiny-wolverine-88 adapted optical reticle spinner */
+@keyframes reticleSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.clinical-reticle-spinner {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid var(--border-strong);
+  border-top-color: var(--accent-blue);
+  animation: reticleSpin 0.8s linear infinite;
+  flex-shrink: 0;
+}
+
+/* Skeleton loading sweep (surface opacity only, no shimmer slop) */
+@keyframes skeletonPulse {
+  0%, 100% {
+    opacity: 0.5;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+
+.skeleton-box {
+  background: var(--surface-subtle);
+  border-radius: var(--radius-control);
+  animation: skeletonPulse 1.4s ease-in-out infinite;
+}
+
+/* Toast dismissal transition */
+@keyframes toastOut {
+  to {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+.toast-fade-out {
+  animation: toastOut 200ms var(--ease-out) forwards;
+}
+
+/* Crisp static status indicator dot (animates only when parent is actively processing) */
 .pulse-dot {
-    display: inline-block;
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--accent-emerald);
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: currentColor;
+  flex-shrink: 0;
 }
 
-/* Reduced Motion Accessibility */
 @media (prefers-reduced-motion: reduce) {
-    *, ::before, ::after {
-        animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: 0.01ms !important;
-        scroll-behavior: auto !important;
-    }
-
-    .retinal-scan-line,
-    .skeleton-loader,
-    .page-enter,
-    .fade-in-up,
-    .apple-result-card,
-    .prob-bar-animate {
-        animation: none !important;
-        opacity: 1 !important;
-        transform: none !important;
-    }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .retinal-scan-overlay {
+    display: none;
+  }
 }

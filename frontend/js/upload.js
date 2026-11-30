@@ -67,6 +67,12 @@ class UploadManager {
 
         if (dropzone && fileInput) {
             dropzone.addEventListener("click", () => fileInput.click());
+            dropzone.addEventListener("keydown", (e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    fileInput.click();
+                }
+            });
 
             ["dragenter", "dragover"].forEach((eventName) => {
                 dropzone.addEventListener(eventName, (e) => {
@@ -415,17 +421,15 @@ class UploadManager {
         if (!dropzone) return;
         dropzone.classList.add("has-file");
         dropzone.innerHTML = `
-            <div class="upload-icon" style="background: rgba(48, 209, 88, 0.15); color: var(--accent-emerald);">
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+            <div class="upload-icon" style="background: var(--accent-emerald-subtle); color: var(--accent-emerald); border-color: var(--accent-emerald-border);" aria-hidden="true">
+                <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20 6 9 17l-5-5" />
                 </svg>
             </div>
-            <div class="upload-title" style="color: var(--accent-emerald); font-size: 0.92rem; font-weight: 700;">${file.name}</div>
-            <div class="upload-hint">${(file.size / (1024 * 1024)).toFixed(2)} MB • Fundus Photograph Verified</div>
-            <div style="margin-top: 10px;">
-                <span class="meta-pill" style="color: var(--accent-blue); background: var(--accent-blue-subtle); border-color: var(--accent-blue-border);">
-                    Click to replace image
-                </span>
+            <div class="upload-title" style="color: var(--accent-emerald);">${file.name}</div>
+            <div class="upload-hint mono">${(file.size / (1024 * 1024)).toFixed(2)} MB · Fundus file staged</div>
+            <div style="margin-top: var(--space-2);">
+                <span class="meta-pill meta-pill-accent">Replace fundus image</span>
             </div>
         `;
     }
@@ -435,13 +439,15 @@ class UploadManager {
         if (!dropzone) return;
         dropzone.classList.remove("has-file");
         dropzone.innerHTML = `
-            <div class="upload-icon">
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z"/>
+            <div class="upload-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                    <polyline points="17 8 12 3 7 8" />
+                    <line x1="12" x2="12" y1="3" y2="15" />
                 </svg>
             </div>
             <div class="upload-title">Drop retinal fundus scan here</div>
-            <div class="upload-hint">or click to browse local files (PNG, JPG, BMP up to 15MB)</div>
+            <div class="upload-hint">Click to browse local files (PNG, JPG, BMP up to 15 MB)</div>
         `;
     }
 
@@ -479,11 +485,17 @@ class UploadManager {
 
         const toast = document.createElement("div");
         toast.className = `toast-item toast-${type} fade-in-up`;
-        const icon = type === "error" ? "!" : type === "success" ? "✓" : "i";
+        const iconSvg = type === "error"
+            ? `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent-red)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></svg>`
+            : type === "success"
+            ? `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent-emerald)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>`
+            : `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent-blue)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>`;
         toast.innerHTML = `
-            <span class="toast-icon">${icon}</span>
+            <span class="toast-icon">${iconSvg}</span>
             <div class="toast-message">${message}</div>
-            <button type="button" class="toast-close" aria-label="Dismiss">&times;</button>
+            <button type="button" class="toast-close" aria-label="Dismiss notification">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+            </button>
         `;
         toast.querySelector(".toast-close").onclick = () => {
             toast.classList.add("toast-fade-out");

@@ -17,12 +17,12 @@ class MagneticDock {
         this.mouseX = -9999;
         this.mouseY = -9999;
         
-        // Physics constants (tuned for subtle, natural fluid Apple feel)
-        this.radius = 135; // Interaction influence radius in px
-        this.maxScale = 1.45; // Maximum magnification factor at center of hover
-        this.maxLift = 7; // Maximum upward vertical float lift in px
-        this.maxMagneticPull = 5; // Max horizontal pull toward cursor in px
-        this.springDamping = 0.22; // Lerp smoothing factor for spring return
+        // Physics constants calibrated for crisp clinical toolbar refinement
+        this.radius = 120; // Interaction influence radius in px
+        this.maxScale = 1.15; // Subtle icon magnification on pointer proximity
+        this.maxLift = 1.5; // Minimal vertical lift inside bordered navigation button
+        this.maxMagneticPull = 2; // Restraint horizontal pull toward cursor
+        this.springDamping = 0.24; // Lerp smoothing factor for spring return
 
         // State trackers for spring animation
         this.itemStates = [];
@@ -406,14 +406,17 @@ class MagneticDock {
                 btn.classList.add("active");
                 const val = btn.getAttribute("data-dock-intensity");
                 if (val === "subtle") {
-                    this.maxScale = 1.25;
-                    this.radius = 110;
+                    this.maxScale = 1.06;
+                    this.maxLift = 1;
+                    this.radius = 96;
                 } else if (val === "enhanced") {
-                    this.maxScale = 1.60;
-                    this.radius = 160;
+                    this.maxScale = 1.24;
+                    this.maxLift = 2.5;
+                    this.radius = 148;
                 } else {
-                    this.maxScale = 1.45;
-                    this.radius = 135;
+                    this.maxScale = 1.15;
+                    this.maxLift = 1.5;
+                    this.radius = 120;
                 }
             });
         });

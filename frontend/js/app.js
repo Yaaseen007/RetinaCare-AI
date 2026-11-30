@@ -116,16 +116,16 @@ class App {
 
         if (badge) {
             if (isOnline) {
-                const latencyText = latencyMs ? ` (${latencyMs}ms)` : "";
-                badge.style.color = "var(--accent-emerald)";
-                badge.style.background = "rgba(48,209,88,0.12)";
-                badge.style.borderColor = "rgba(48,209,88,0.3)";
-                badge.textContent = `● Online${latencyText}`;
+                const latencyText = latencyMs ? ` · ${latencyMs} ms` : "";
+                badge.className = "meta-pill meta-pill-ok mono";
+                badge.removeAttribute("style");
+                badge.textContent = `Online${latencyText}`;
             } else {
-                badge.style.color = "var(--accent-rose)";
-                badge.style.background = "rgba(255,69,58,0.12)";
-                badge.style.borderColor = "rgba(255,69,58,0.3)";
-                badge.textContent = "✕ Offline / Sleeping";
+                badge.className = "meta-pill mono";
+                badge.style.color = "var(--accent-red)";
+                badge.style.background = "var(--accent-red-subtle)";
+                badge.style.borderColor = "var(--accent-red-border)";
+                badge.textContent = "Offline";
             }
         }
     }

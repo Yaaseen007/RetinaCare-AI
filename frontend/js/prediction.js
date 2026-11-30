@@ -77,7 +77,7 @@ class PredictionManager {
         if (isAnalyzing) {
             if (btn) {
                 btn.disabled = true;
-                btn.innerHTML = `<span class="pulse-dot" style="background:#ffffff;margin-right:6px;"></span> Evaluating Retinal Features (VGG16)...`;
+                btn.innerHTML = `<span class="clinical-reticle-spinner" style="width:14px;height:14px;border-width:1.5px;border-top-color:#ffffff;border-color:rgba(255,255,255,0.28);" aria-hidden="true"></span> <span>Evaluating retinal features (VGG16)...</span>`;
             }
             if (statusBanner) statusBanner.style.display = "flex";
             if (skeletonCard) skeletonCard.style.display = "block";
@@ -87,7 +87,7 @@ class PredictionManager {
         } else {
             if (btn) {
                 btn.disabled = false;
-                btn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m4.93 4.93 4.24 4.24"/><path d="m14.83 9.17 4.24-4.24"/><path d="m14.83 14.83 4.24 4.24"/><path d="m9.17 14.83-4.24 4.24"/><circle cx="12" cy="3"/></svg> <span>Run Clinical Inference (VGG16)</span>`;
+                btn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/></svg> <span>Run clinical inference (VGG16)</span>`;
             }
             if (statusBanner) statusBanner.style.display = "none";
             if (skeletonCard) skeletonCard.style.display = "none";
@@ -147,17 +147,16 @@ class PredictionManager {
         const conf = Number(pred.confidence_pct || 0).toFixed(1);
         switcher.innerHTML = `
             <div class="model-switcher-label">
-                <span>Architecture Routing:</span>
+                <span>Architecture routing</span>
             </div>
             <div class="model-switcher-pills">
-                <span class="model-switcher-btn active" style="cursor: default;">
-                    <span class="star-badge">Web Production Model</span>
-                    <span class="switcher-name">VGG16 Deep CNN</span>
-                    <span class="switcher-conf">${conf}% Confidence</span>
+                <span class="model-switcher-btn active">
+                    <span class="switcher-name">VGG16 Web Engine</span>
+                    <span class="switcher-conf">${conf}% confidence</span>
                 </span>
-                <span class="model-switcher-btn" style="cursor: default; opacity: 0.8; background: rgba(255,255,255,0.02); border-color: rgba(255,255,255,0.08);">
+                <span class="model-switcher-btn">
                     <span class="switcher-name">MobileNetV2</span>
-                    <span style="font-size:0.72rem; color: var(--text-tertiary); margin-left: 4px;">Reserved for Flutter Mobile App</span>
+                    <span style="color: var(--text-tertiary);">Reserved for Flutter mobile</span>
                 </span>
             </div>
         `;
@@ -168,39 +167,37 @@ class PredictionManager {
         if (!viewerCard) return;
         viewerCard.style.display = "block";
         viewerCard.innerHTML = `
-            <div class="apple-card card-hover-lift" style="padding: 20px 24px; border-color: rgba(79, 140, 255, 0.25); background: rgba(79, 140, 255, 0.03); margin-top: var(--space-6);">
-                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; flex-wrap: wrap; gap: 8px;">
+            <div class="clinical-card">
+                <div class="section-header-row" style="margin-bottom: var(--space-3);">
                     <div>
-                        <div class="apple-caption" style="color: var(--accent-blue); margin-bottom: 2px;">ARCHITECTURE ALLOCATION & VERIFIED METRICS</div>
-                        <div class="apple-card-title" style="font-size: 1.15rem; margin-bottom: 0;">VGG16 (Visual Geometry Group 16-Layer)</div>
+                        <div class="eyebrow-label" style="margin-bottom: var(--space-1);">Architecture allocation &amp; verified metrics</div>
+                        <div class="result-model-title">VGG16 (Visual Geometry Group 16-Layer)</div>
                     </div>
-                    <span class="meta-pill" style="color: var(--accent-blue); border-color: rgba(79,140,255,0.3); background: rgba(79,140,255,0.1);">
-                        Dedicated Website Model
-                    </span>
+                    <span class="meta-pill meta-pill-accent">Dedicated web model</span>
                 </div>
-                <p class="apple-card-body" style="font-size: 0.86rem; color: var(--text-secondary); margin-bottom: 14px;">
-                    Website inference is executed <strong>exclusively by VGG16</strong>. Calibrated for fine microaneurysm and vascular tortuosity discrimination using 16 weight layers and uniform 3×3 convolutions, VGG16 delivers <strong>90.0% validation accuracy</strong> on the held-out test cohort. MobileNetV2 is reserved exclusively for the Flutter Android application.
+                <p class="protocol-box-body">
+                    Website inference executes exclusively on VGG16. Using uniform 3×3 convolutional layers calibrated for microaneurysm and exudate screening, VGG16 achieves 90.0% test accuracy on the held-out cohort while MobileNetV2 remains dedicated to the Flutter Android client.
                 </p>
-                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-top: 10px;">
-                    <div style="background: rgba(255,255,255,0.03); padding: 10px 14px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle);">
-                        <div style="font-size: 0.72rem; color: var(--text-tertiary); text-transform: uppercase;">Held-out Accuracy</div>
-                        <div style="font-size: 1.1rem; font-weight: 700; color: var(--accent-blue); font-family: var(--font-mono);">90.00%</div>
+                <div class="arch-metric-grid">
+                    <div class="arch-metric-tile">
+                        <div class="arch-metric-label">Held-out accuracy</div>
+                        <div class="arch-metric-val">90.00%</div>
                     </div>
-                    <div style="background: rgba(255,255,255,0.03); padding: 10px 14px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle);">
-                        <div style="font-size: 0.72rem; color: var(--text-tertiary); text-transform: uppercase;">Macro Precision</div>
-                        <div style="font-size: 1.1rem; font-weight: 700; color: var(--accent-teal); font-family: var(--font-mono);">88.50%</div>
+                    <div class="arch-metric-tile">
+                        <div class="arch-metric-label">Macro precision</div>
+                        <div class="arch-metric-val">88.50%</div>
                     </div>
-                    <div style="background: rgba(255,255,255,0.03); padding: 10px 14px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle);">
-                        <div style="font-size: 0.72rem; color: var(--text-tertiary); text-transform: uppercase;">Macro Recall</div>
-                        <div style="font-size: 1.1rem; font-weight: 700; color: var(--accent-emerald); font-family: var(--font-mono);">90.00%</div>
+                    <div class="arch-metric-tile">
+                        <div class="arch-metric-label">Macro recall</div>
+                        <div class="arch-metric-val">90.00%</div>
                     </div>
-                    <div style="background: rgba(255,255,255,0.03); padding: 10px 14px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle);">
-                        <div style="font-size: 0.72rem; color: var(--text-tertiary); text-transform: uppercase;">Macro F1 Score</div>
-                        <div style="font-size: 1.1rem; font-weight: 700; color: var(--accent-amber); font-family: var(--font-mono);">89.20%</div>
+                    <div class="arch-metric-tile">
+                        <div class="arch-metric-label">Macro F1 score</div>
+                        <div class="arch-metric-val">89.20%</div>
                     </div>
-                    <div style="background: rgba(255,255,255,0.03); padding: 10px 14px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle);">
-                        <div style="font-size: 0.72rem; color: var(--text-tertiary); text-transform: uppercase;">Macro ROC-AUC</div>
-                        <div style="font-size: 1.1rem; font-weight: 700; color: var(--accent-cyan); font-family: var(--font-mono);">0.9650</div>
+                    <div class="arch-metric-tile">
+                        <div class="arch-metric-label">Macro ROC-AUC</div>
+                        <div class="arch-metric-val">0.9650</div>
                     </div>
                 </div>
             </div>
@@ -229,13 +226,13 @@ class PredictionManager {
         const champBadgeEl = document.querySelector(".champion-badge");
 
         if (champBadgeEl) {
-            champBadgeEl.innerHTML = `<span>★ Dedicated Web Model (VGG16)</span>`;
-            champBadgeEl.className = "champion-badge champion-badge-gold";
+            champBadgeEl.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Dedicated web model (VGG16)</span>`;
+            champBadgeEl.className = "champion-badge";
         }
 
-        if (modelNameEl) modelNameEl.textContent = `VGG16 • Standard RGB (224×224)`;
+        if (modelNameEl) modelNameEl.textContent = `VGG16 · Standard RGB (224×224)`;
         if (stageBadgeEl) {
-            stageBadgeEl.textContent = `Stage ${classId} • ${stageInfo.short}`;
+            stageBadgeEl.textContent = `Stage ${classId} · ${stageInfo.short}`;
             stageBadgeEl.style.color = color;
         }
         if (stageNameEl) {
@@ -299,9 +296,9 @@ class PredictionManager {
             if (failedModels && failedModels.length > 0) {
                 viewerCard.style.display = "block";
                 viewerCard.innerHTML = `
-                    <div class="apple-card" style="padding: 18px 22px; border-color: rgba(255, 159, 10, 0.3);">
-                        <div class="apple-caption" style="color: var(--accent-amber); margin-bottom: 6px;">ALTERNATIVE ARCHITECTURE NOTICE</div>
-                        <div style="font-size: 0.88rem; color: var(--text-secondary);">
+                    <div class="clinical-card" style="border-color: var(--accent-amber-border);">
+                        <div class="eyebrow-label" style="color: var(--accent-amber); margin-bottom: var(--space-1);">Alternative architecture notice</div>
+                        <div class="protocol-box-body">
                             The secondary model (${failedModels[0].model_name}) was unavailable: ${failedModels[0].error_msg || "Checkpoint missing"}. Primary prediction derived solely from ${primary.model_name}.
                         </div>
                     </div>
@@ -321,46 +318,41 @@ class PredictionManager {
         const altColor = SEVERITY_COLORS[altClassId] || "#0A84FF";
 
         viewerCard.innerHTML = `
-            <div class="apple-card alternative-viewer-card card-hover-lift">
-                <div class="alt-viewer-header">
+            <div class="clinical-card">
+                <div class="section-header-row" style="margin-bottom: var(--space-3);">
                     <div>
-                        <div class="apple-caption" style="color: var(--accent-blue);">ALTERNATIVE PERSPECTIVE</div>
-                        <div class="apple-card-title" style="font-size: 1.15rem; margin-bottom: 2px;">${alt.model_name}</div>
-                        <div style="font-size: 0.78rem; color: var(--text-tertiary);">${alt.backbone || alt.architecture_type}</div>
+                        <div class="eyebrow-label" style="margin-bottom: var(--space-1);">Alternative perspective</div>
+                        <div class="result-model-title">${alt.model_name}</div>
+                        <div class="upload-hint">${alt.backbone || alt.architecture_type}</div>
                     </div>
-                    <div class="consensus-badge ${agrees ? 'consensus-agree' : 'consensus-diverge'}">
+                    <div class="meta-pill ${agrees ? 'meta-pill-ok' : 'meta-pill-warn'}">
                         ${agrees ? 'Consensus Agreement' : 'Perspective Divergence'}
                     </div>
                 </div>
 
-                <div style="display: flex; align-items: center; justify-content: space-between; margin: 16px 0 14px 0; background: rgba(255,255,255,0.03); padding: 12px 18px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); flex-wrap: wrap; gap: 10px;">
+                <div class="clinical-subpanel" style="display: flex; align-items: center; justify-content: space-between; margin: var(--space-4) 0; flex-wrap: wrap; gap: var(--space-3);">
                     <div>
-                        <div style="font-size: 0.76rem; color: var(--text-tertiary); text-transform: uppercase;">Predicted Assessment</div>
-                        <div style="font-size: 1.25rem; font-weight: 700; color: ${altColor};">${alt.class_name || CLASS_NAMES[altClassId]}</div>
+                        <div class="arch-metric-label">Predicted assessment</div>
+                        <div class="diagnosis-stage-heading" style="color: ${altColor};">${alt.class_name || CLASS_NAMES[altClassId]}</div>
                     </div>
                     <div style="text-align: right;">
-                        <div style="font-size: 0.76rem; color: var(--text-tertiary); text-transform: uppercase;">Confidence Delta</div>
-                        <div style="font-size: 1.25rem; font-weight: 700; font-family: var(--font-heading); color: ${delta >= 0 ? 'var(--accent-emerald)' : 'var(--text-secondary)'};">
+                        <div class="arch-metric-label">Confidence delta</div>
+                        <div class="mono" style="font-size: 1.25rem; font-weight: 600; color: ${delta >= 0 ? 'var(--accent-emerald)' : 'var(--text-secondary)'};">
                             ${delta >= 0 ? '+' : ''}${delta}%
                         </div>
                     </div>
                 </div>
 
-                <!-- Probability Distribution for Alternative -->
-                <div style="margin-top: 14px;">
-                    <div style="font-size: 0.76rem; font-weight: 700; text-transform: uppercase; color: var(--text-tertiary); margin-bottom: 8px;">
-                        ${alt.model_name} Probability Distribution
-                    </div>
+                <div style="margin-top: var(--space-4);">
+                    <div class="block-heading" style="margin-bottom: var(--space-2);">${alt.model_name} probability distribution</div>
                     ${this.generateCompactProbBars(alt.probabilities, altClassId)}
                 </div>
 
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border-subtle); flex-wrap: wrap; gap: 12px;">
-                    <div style="font-size: 0.76rem; color: var(--text-tertiary);">
-                        <span>Latency: ${alt.latency_ms || 0} ms • APTOS 2019 Cohort</span>
-                    </div>
-                    <button type="button" class="btn btn-secondary btn-sm" id="btnSwitchToAltPerspective" style="font-size: 0.80rem;">
-                        <span>Switch Active Model to ${alt.model_name}</span>
-                        <span>→</span>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: var(--space-4); padding-top: var(--space-4); border-top: 1px solid var(--border-subtle); flex-wrap: wrap; gap: var(--space-3);">
+                    <div class="upload-hint mono">Latency: ${alt.latency_ms || 0} ms · APTOS 2019 Cohort</div>
+                    <button type="button" class="btn btn-secondary btn-sm btn-cta" id="btnSwitchToAltPerspective">
+                        <span>Switch active model to ${alt.model_name}</span>
+                        <svg class="btn-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
                     </button>
                 </div>
             </div>
@@ -433,12 +425,12 @@ class PredictionManager {
         this.predictionHistory.slice(0, 10).forEach((item) => {
             const tr = document.createElement("tr");
             tr.innerHTML = `
-                <td>${item.timestamp}</td>
+                <td class="mono">${item.timestamp}</td>
                 <td style="max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${item.source}</td>
-                <td><strong>${item.model}</strong></td>
-                <td><span style="display:inline-block;padding:2px 8px;border-radius:9999px;font-size:0.75rem;font-weight:700;background:${item.color}20;color:${item.color};border:1px solid ${item.color}50;">Stage ${item.stageId} • ${item.stage}</span></td>
-                <td style="font-family:var(--font-mono);">${item.confidence}%</td>
-                <td>${item.latency} ms</td>
+                <td><span style="font-weight: 500; color: var(--text-primary);">${item.model}</span></td>
+                <td><span class="meta-pill" style="color:${item.color}; border-color:${item.color}40; background:${item.color}14;">Stage ${item.stageId} · ${item.stage}</span></td>
+                <td class="mono">${item.confidence}%</td>
+                <td class="mono">${item.latency} ms</td>
             `;
             tbody.appendChild(tr);
         });
