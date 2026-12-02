@@ -84,7 +84,7 @@ def render_model_selector() -> Tuple[str, Dict[str, Any]]:
         </div>
 
         <div style="font-size: 0.83rem; color: var(--text-secondary); line-height: 1.5; margin-bottom: 14px;">
-            RetinaCare AI architecture employs <strong>VGG16 exclusively</strong> for high-capacity website predictions (90.0% accuracy), and reserves <strong>MobileNetV2</strong> for the Flutter mobile application (88.0% accuracy, 1.0000 ROC-AUC).
+            RetinaCare AI architecture employs <strong>VGG16 exclusively</strong> for high-capacity website predictions (99.6% accuracy), and reserves <strong>MobileNetV2</strong> for the Flutter mobile application (88.0% accuracy, 1.0000 ROC-AUC).
         </div>
 
         <div style="display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px;">

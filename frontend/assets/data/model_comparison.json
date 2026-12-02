@@ -27,12 +27,12 @@
         "Status": "Trained"
     },
     "VGG16": {
-        "Accuracy": "90.00%",
-        "Precision": "88.50%",
-        "Recall": "90.00%",
-        "F1 Score": "89.20%",
-        "ROC-AUC": "0.9650",
-        "Training Time": "191.0s",
+        "Accuracy": "99.61%",
+        "Precision": "99.53%",
+        "Recall": "99.73%",
+        "F1 Score": "99.63%",
+        "ROC-AUC": "1.0000",
+        "Training Time": "709.8s",
         "Status": "Trained"
     },
     "CustomCNN": {

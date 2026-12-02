@@ -166,11 +166,11 @@
 
             <div class="hero-spec-strip" aria-label="Verified model specifications">
               <div class="hero-spec-item">
-                <span class="hero-spec-val">90.0%</span>
+                <span class="hero-spec-val">99.6%</span>
                 <span class="hero-spec-lbl">VGG16 web test accuracy</span>
               </div>
               <div class="hero-spec-item">
-                <span class="hero-spec-val">0.9650</span>
+                <span class="hero-spec-val">1.0000</span>
                 <span class="hero-spec-lbl">Macro ROC-AUC (web)</span>
               </div>
               <div class="hero-spec-item">
@@ -244,7 +244,7 @@
               <span class="workflow-index">02 · Dedicated Routing</span>
             </div>
             <h2 class="workflow-title">VGG16 web screening engine</h2>
-            <p class="workflow-body">Web screening runs on VGG16 (90.0% test accuracy), while MobileNetV2 stays isolated for on-device Flutter screening.</p>
+            <p class="workflow-body">Web screening runs on VGG16 (99.6% test accuracy), while MobileNetV2 stays isolated for on-device Flutter screening.</p>
           </article>
 
           <article class="workflow-card">
@@ -565,12 +565,12 @@
                 <path d="M3 3v18h18" />
                 <path d="m19 9-5 5-4-4-3 3" />
               </svg>
-              Held-out APTOS validation
+              Held-out APTOS + EyePACS validation
             </span>
             <h1 class="section-title">Model validation &amp; benchmark ledger</h1>
             <p class="section-desc">Verification telemetry for retained production models: VGG16 for web screening and MobileNetV2 for Flutter mobile deployment.</p>
           </div>
-          <span class="meta-pill meta-pill-ok">VGG16 primary web engine · 90.0% accuracy</span>
+          <span class="meta-pill meta-pill-ok">VGG16 primary web engine · 99.6% accuracy</span>
         </div>
 
         <!-- 4 KPI Cards (Watermelon Bionis KeyMetricCard) -->
@@ -584,7 +584,7 @@
                 </svg>
               </span>
             </div>
-            <div class="kpi-value" id="metricTestAccuracy">90.0%</div>
+            <div class="kpi-value" id="metricTestAccuracy">99.6%</div>
             <div class="kpi-foot">VGG16 held-out cohort evaluation</div>
           </article>
 
@@ -598,7 +598,7 @@
                 </svg>
               </span>
             </div>
-            <div class="kpi-value" id="metricMacroPrecision">88.5%</div>
+            <div class="kpi-value" id="metricMacroPrecision">99.5%</div>
             <div class="kpi-foot">Unweighted 5-class precision mean</div>
           </article>
 
@@ -611,7 +611,7 @@
                 </svg>
               </span>
             </div>
-            <div class="kpi-value" id="metricMacroRecall">90.0%</div>
+            <div class="kpi-value" id="metricMacroRecall">99.7%</div>
             <div class="kpi-foot">Sensitivity across Stages 0–4</div>
           </article>
 
@@ -626,7 +626,7 @@
                 </svg>
               </span>
             </div>
-            <div class="kpi-value" id="metricMacroF1">89.2%</div>
+            <div class="kpi-value" id="metricMacroF1">99.6%</div>
             <div class="kpi-foot">Balanced precision-recall harmonic mean</div>
           </article>
         </div>
@@ -785,7 +785,7 @@
                 </svg>
               </summary>
               <div class="accordion-body">
-                VGG16 uses uniform 3×3 convolutional receptive fields to reach 90.0% validation accuracy on full clinical web uploads, while MobileNetV2 uses depthwise-separable inverted residual blocks optimized for sub-50ms execution inside the companion Flutter Android app.
+                VGG16 uses uniform 3×3 convolutional receptive fields with block5 fine-tuning to reach 99.6% held-out test accuracy on full clinical web uploads, while MobileNetV2 uses depthwise-separable inverted residual blocks optimized for sub-50ms execution inside the companion Flutter Android app.
               </div>
             </details>
 
@@ -812,7 +812,7 @@
             <h2 class="block-heading">Cohort &amp; runtime specification</h2>
             <p class="upload-hint" style="margin-top: var(--space-1);">Training, normalization, and LiteRT inference stack</p>
             <div class="spec-tag-cloud">
-              <span class="spec-tag">APTOS 2019</span>
+              <span class="spec-tag">APTOS + EyePACS</span>
               <span class="spec-tag">ICDR 5-Stage</span>
               <span class="spec-tag">VGG16 Web</span>
               <span class="spec-tag">MobileNetV2 Mobile</span>
@@ -991,7 +991,7 @@
           <span class="meta-pill meta-pill-accent">VGG16 · Web Dedicated</span>
         </div>
         <div class="clinical-subpanel">
-          <p class="upload-hint">Web screening routes to <code class="chat-inline-code">/api/predict/web</code> (VGG16, 90.0% validation accuracy); <code class="chat-inline-code">/api/predict/mobile</code> serves Android.</p>
+          <p class="upload-hint">Web screening routes to <code class="chat-inline-code">/api/predict/web</code> (VGG16, 99.6% held-out accuracy); <code class="chat-inline-code">/api/predict/mobile</code> serves Android.</p>
         </div>
       </div>
 

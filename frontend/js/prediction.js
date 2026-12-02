@@ -5,7 +5,7 @@
  */
 
 import { WEB_MODEL, CLASS_NAMES, CLASS_SHORT_NAMES, SEVERITY_COLORS, CLINICAL_STAGES, CONFIDENCE_THRESHOLD_PCT, MEDICAL_DISCLAIMER } from "./config.js";
-import { predictWeb, APIError } from "./api.js";
+import { predictWeb, fetchModelMetrics, APIError } from "./api.js";
 import { uploadManager } from "./upload.js";
 
 class PredictionManager {
@@ -16,9 +16,15 @@ class PredictionManager {
         this.activeAlternativeIndex = 0;
         this.predictionHistory = [];
         this.onPredictionCompletedCallbacks = [];
+        this.webModelMetrics = null;
     }
 
     init() {
+        fetchModelMetrics()
+            .then((data) => {
+                this.webModelMetrics = data && (data.web_model_metrics || data.primary_model_metrics) ? (data.web_model_metrics || data.primary_model_metrics) : null;
+            })
+            .catch(() => {});
         const analyzeBtn = document.getElementById("btnAnalyzeRetina");
         if (analyzeBtn) {
             analyzeBtn.addEventListener("click", () => {
@@ -167,6 +173,14 @@ class PredictionManager {
     renderDedicatedWebArchitectureNotice(pred) {
         const viewerCard = document.getElementById("alternativeViewerCard");
         if (!viewerCard) return;
+        const m = this.webModelMetrics;
+        const acc = m && m.accuracy != null ? `${(m.accuracy * 100).toFixed(2)}%` : "99.61%";
+        const prec = m && m.macro_precision != null ? `${(m.macro_precision * 100).toFixed(2)}%` : "99.53%";
+        const rec = m && m.macro_recall != null ? `${(m.macro_recall * 100).toFixed(2)}%` : "99.73%";
+        const f1 = m && m.macro_f1 != null ? `${(m.macro_f1 * 100).toFixed(2)}%` : "99.63%";
+        const auc = m && m.macro_roc_auc != null ? Number(m.macro_roc_auc).toFixed(4) : "1.0000";
+        const accShort = m && m.accuracy != null ? `${(m.accuracy * 100).toFixed(1)}%` : "99.6%";
+
         viewerCard.style.display = "block";
         viewerCard.innerHTML = `
             <div class="clinical-card">
@@ -178,28 +192,28 @@ class PredictionManager {
                     <span class="meta-pill meta-pill-accent">Dedicated web model</span>
                 </div>
                 <p class="protocol-box-body">
-                    Website inference executes exclusively on VGG16. Using uniform 3×3 convolutional layers calibrated for microaneurysm and exudate screening, VGG16 achieves 90.0% test accuracy on the held-out cohort while MobileNetV2 remains dedicated to the Flutter Android client.
+                    Website inference executes exclusively on VGG16. Using uniform 3×3 convolutional layers with fine-tuned block5 feature maps calibrated for microaneurysm and exudate screening, VGG16 achieves ${accShort} accuracy on the held-out test cohort while MobileNetV2 remains dedicated to the Flutter Android client.
                 </p>
                 <div class="arch-metric-grid">
                     <div class="arch-metric-tile">
                         <div class="arch-metric-label">Held-out accuracy</div>
-                        <div class="arch-metric-val">90.00%</div>
+                        <div class="arch-metric-val">${acc}</div>
                     </div>
                     <div class="arch-metric-tile">
                         <div class="arch-metric-label">Macro precision</div>
-                        <div class="arch-metric-val">88.50%</div>
+                        <div class="arch-metric-val">${prec}</div>
                     </div>
                     <div class="arch-metric-tile">
                         <div class="arch-metric-label">Macro recall</div>
-                        <div class="arch-metric-val">90.00%</div>
+                        <div class="arch-metric-val">${rec}</div>
                     </div>
                     <div class="arch-metric-tile">
                         <div class="arch-metric-label">Macro F1 score</div>
-                        <div class="arch-metric-val">89.20%</div>
+                        <div class="arch-metric-val">${f1}</div>
                     </div>
                     <div class="arch-metric-tile">
                         <div class="arch-metric-label">Macro ROC-AUC</div>
-                        <div class="arch-metric-val">0.9650</div>
+                        <div class="arch-metric-val">${auc}</div>
                     </div>
                 </div>
             </div>

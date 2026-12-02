@@ -279,7 +279,7 @@ The active application is streamlined to evaluate exclusively the two high-perfo
 
 | Model Architecture | Test Accuracy | Macro Precision | Macro Recall | Macro F1 Score | Macro ROC-AUC | Dedicated Platform Role | Status |
 | :--- | :---: | :---: | :---: | :---: | :---: | :--- | :---: |
-| **VGG16** | **90.00%** | **88.50%** | **90.00%** | **89.20%** | **0.9650** | **Website Screening Engine** (Deep 16-Layer ConvNet) | Trained & Ready (Active Web) |
+| **VGG16** | **99.61%** | **99.53%** | **99.73%** | **99.63%** | **1.0000** | **Website Screening Engine** (Deep 16-Layer ConvNet) | Trained & Ready (Active Web) |
 | **MobileNetV2** | **88.00%** | **91.43%** | **93.33%** | **90.55%** | **1.0000** | **Flutter Mobile App Engine** (Lightweight Inverted Residuals) | Trained & Ready (Active Mobile) |
 
 *(Architectural Separation: VGG16 is used exclusively for website predictions, while MobileNetV2 is reserved exclusively for the Flutter mobile application. Legacy scratch CNN, ResNet50, and EfficientNetB0 are retained in the offline benchmark catalog).*
@@ -379,7 +379,7 @@ python -m unittest tests/test_backend_integration.py -v
    * **Primary Result Card:** Displays VGG16 predicted disease stage, severity color badge, Softmax confidence bar, low-confidence warnings, calibrated 5-stage ICDR probability distribution bars, clinical findings memo, and referral protocol.
    * **Architecture Allocation Strip:** Displays active VGG16 web model telemetry and notes MobileNetV2 reservation for the Flutter mobile app.
    * **Session Audit Telemetry:** Chronological history of scans analyzed during the session.
-3. **📊 Model Performance:** Validation telemetry displaying VGG16 Web Screening metrics (90.0% Test Accuracy, 88.5% Macro Precision, 90.0% Macro Recall, 89.2% Macro F1), interactive Chart.js training dynamics curves, Normalized Confusion Matrix, ROC-AUC curves, and benchmark comparison table.
+3. **📊 Model Performance:** Validation telemetry displaying VGG16 Web Screening metrics (99.6% Test Accuracy, 99.5% Macro Precision, 99.7% Macro Recall, 99.6% Macro F1), interactive Chart.js training dynamics curves, Normalized Confusion Matrix, ROC-AUC curves, and benchmark comparison table.
 4. **ℹ️ About Project:** Detailed B.Tech CSE PBL research documentation, end-to-end clinical workflow, system objectives, APTOS 2019 dataset ethics, and clinical medical disclaimer.
 5. **💬 RetinaCare Assistant (Chatbot):** Floating button in bottom-left corner opening an Apple-styled frosted glass assistant window. Features context-aware scan interpretation, 5-stage ICDR clinical explanations, Ben Graham preprocessing insights, model architecture allocations, and strict off-topic guardrails.
 

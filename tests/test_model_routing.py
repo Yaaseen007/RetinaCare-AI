@@ -198,19 +198,19 @@ def test_model_metrics_telemetry():
     assert "MobileNetV2" in data["model_comparison"]
 
     vgg_comp = data["model_comparison"]["VGG16"]
-    assert vgg_comp["Accuracy"] == "90.00%"
-    assert vgg_comp["ROC-AUC"] == "0.9650"
+    assert vgg_comp["Accuracy"] == "99.61%"
+    assert vgg_comp["ROC-AUC"] == "1.0000"
 
     mb_comp = data["model_comparison"]["MobileNetV2"]
     assert mb_comp["Accuracy"] == "88.00%"
     assert mb_comp["ROC-AUC"] == "1.0000"
 
     assert data["primary_model_metrics"] is not None
-    assert data["primary_model_metrics"]["accuracy"] == 0.90
+    assert data["primary_model_metrics"]["accuracy"] == 0.9961
     assert data["primary_model_metrics"]["model_name"] == "VGG16"
 
     assert data["web_model_metrics"] is not None
-    assert data["web_model_metrics"]["accuracy"] == 0.90
+    assert data["web_model_metrics"]["accuracy"] == 0.9961
     assert data["mobile_model_metrics"] is not None
     assert data["mobile_model_metrics"]["accuracy"] == 0.88
 

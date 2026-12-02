@@ -73,6 +73,9 @@ class PerformanceDashboard {
             const rowData = comparisonData[foundKey];
             const isVGG = foundKey === "VGG16";
             const isMobile = foundKey === "MobileNetV2";
+            const accDisplay = Number.isFinite(parseFloat(rowData["Accuracy"]))
+                ? `${parseFloat(rowData["Accuracy"]).toFixed(1)}%`
+                : (isVGG ? "99.6%" : "88.0%");
 
             const tr = document.createElement("tr");
             tr.className = "champion-row";
@@ -81,8 +84,8 @@ class PerformanceDashboard {
                 <td>
                     <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
                         <span style="font-weight: 600; color: var(--text-primary);">${foundKey}</span>
-                        ${isVGG ? '<span class="meta-pill meta-pill-accent">Web Engine · 90.0% Acc</span>' : ''}
-                        ${isMobile ? '<span class="meta-pill">Flutter Mobile · 88.0% Acc</span>' : ''}
+                        ${isVGG ? `<span class="meta-pill meta-pill-accent">Web Engine · ${accDisplay} Acc</span>` : ''}
+                        ${isMobile ? `<span class="meta-pill">Flutter Mobile · ${accDisplay} Acc</span>` : ''}
                     </div>
                 </td>
                 <td class="mono" style="font-weight: 600; color: var(--text-primary);">${rowData["Accuracy"] || "N/A"}</td>

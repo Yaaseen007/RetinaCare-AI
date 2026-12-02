@@ -267,17 +267,21 @@ export async function fetchModelMetrics(timeoutMs = 6000) {
 
     // Static fallback to assets/data/*.json
     try {
-        const [compRes, metricsRes] = await Promise.all([
+        const [compRes, vggRes, mobileRes] = await Promise.all([
             fetch("assets/data/model_comparison.json"),
+            fetch("assets/data/vgg16_metrics.json"),
             fetch("assets/data/metrics.json")
         ]);
 
         const compData = compRes.ok ? await compRes.json() : {};
-        const primaryData = metricsRes.ok ? await metricsRes.json() : null;
+        const webData = vggRes.ok ? await vggRes.json() : null;
+        const mobileData = mobileRes.ok ? await mobileRes.json() : null;
 
         return {
             model_comparison: compData,
-            primary_model_metrics: primaryData
+            primary_model_metrics: webData || mobileData,
+            web_model_metrics: webData,
+            mobile_model_metrics: mobileData
         };
     } catch (err) {
         throw new APIError(`Metrics unavailable: ${err.message}`, 0, null, true);
